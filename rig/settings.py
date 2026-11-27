@@ -35,7 +35,7 @@ DEFAULTS = {
     "pause_on_battery": True,  # ถอดปลั๊กแล้วหยุดพัก เสียบกลับแล้วขุดต่อ
     "pause_for_games": True,   # เปิดเกมแล้วหยุดพัก ปิดเกมแล้วขุดต่อ
     "game_processes": "",      # ว่าง = ใช้รายการเริ่มต้น
-    "update_url": "",          # https://…/latest.json หรือ GitHub Releases API (ว่าง = ไม่เช็กออนไลน์)
+    "update_url": "https://api.github.com/repos/aofkung123/Bit2gether/releases/latest",  # ว่าง = ไม่เช็กออนไลน์
 }
 
 XMR_ADDRESS = re.compile(r"^[48][1-9A-HJ-NP-Za-km-z]{94}$")
