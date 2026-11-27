@@ -1,0 +1,6 @@
+Coin icons (all except SHIB.svg) are from cryptocurrency-icons by atomiclabs
+https://github.com/spothq/cryptocurrency-icons — released under CC0 1.0 (public domain).
+POL.svg uses the Polygon (MATIC) icon. SHIB.svg is a simple original drawing for this app.
+Coin names and logos are trademarks of their respective projects and are used only to identify the coins.
+
+ADA.svg: circle color changed from #0D1E30 to Cardano blue #0033AD for visibility on dark backgrounds.

@@ -1,0 +1,31 @@
+{
+ "w": 260,
+ "h": 245,
+ "variants": [
+  {
+   "file": "assets/miner1.webp",
+   "frames": 30,
+   "ms": 160
+  },
+  {
+   "file": "assets/miner2.webp",
+   "frames": 30,
+   "ms": 210
+  },
+  {
+   "file": "assets/miner3.webp",
+   "frames": 30,
+   "ms": 210
+  },
+  {
+   "file": "assets/miner4.webp",
+   "frames": 30,
+   "ms": 200
+  },
+  {
+   "file": "assets/miner5.webp",
+   "frames": 30,
+   "ms": 240
+  }
+ ]
+}

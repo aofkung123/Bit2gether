@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+config.json
+tools/
+xmrig-config.json
+xmrig.log
+rig_data/
+dist/
+.claude/

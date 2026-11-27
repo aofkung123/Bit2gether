@@ -1,0 +1,8 @@
+{
+  "pool": "public-pool.io:21496",
+  "address": "ใส่ BTC address ของคุณ เช่น bc1q...",
+  "worker": "helloBit",
+  "threads": 0,
+  "difficulty": 0.001,
+  "verify_payout": true
+}

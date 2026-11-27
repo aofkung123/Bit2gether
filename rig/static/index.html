@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Bit2gether</title>
+<link rel="icon" href="assets/favicon.png">
+<style>
+:root {
+  --bg: #060a13; --bg2: #0a1020;
+  --glass: rgba(18, 26, 44, .62); --glass-hi: rgba(28, 38, 62, .72);
+  --line: rgba(120, 160, 220, .14); --line-hi: rgba(120, 180, 255, .32);
+  --text: #eef3fb; --muted: #8fa0bb; --dim: #5d6c86;
+  --orange: #ff7a1a; --orange-2: #ffb02e; --cyan: #2fe3ff; --mint: #3df5a7;
+  --amber: #ffc94a; --red: #ff5d6c;
+  --radius: 16px;
+  --num: "Bahnschrift", "DIN Alternate", "Segoe UI Variable Display", ui-sans-serif, system-ui, sans-serif;
+  --thai: "Leelawadee UI", "Noto Sans Thai", "Sukhumvit Set", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Mono", ui-monospace, Consolas, monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0; color: var(--text); background: var(--bg);
+  font: 15px/1.55 var(--thai); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+/* ---------- พื้นหลัง: กริด + แสงเรือง ---------- */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(900px 600px at 8% -10%, rgba(255,122,26,.16), transparent 60%),
+    radial-gradient(800px 600px at 105% 110%, rgba(47,227,255,.12), transparent 60%),
+    linear-gradient(180deg, var(--bg2), var(--bg)); }
+.backdrop::before { content: ""; position: absolute; inset: -50%;
+  background-image: linear-gradient(rgba(120,160,220,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(120,160,220,.06) 1px, transparent 1px);
+  background-size: 44px 44px; transform: perspective(900px) rotateX(58deg) translateY(-8%);
+  mask-image: radial-gradient(ellipse at 50% 70%, #000 20%, transparent 70%);
+  animation: grid-drift 28s linear infinite; }
+@keyframes grid-drift { to { background-position: 0 44px, 44px 0; } }
+
+/* ---------- โครงหน้า ---------- */
+.app { display: grid; grid-template-columns: 76px 1fr; min-height: 100vh; }
+nav.rail { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 18px 0; border-right: 1px solid var(--line); background: rgba(6,10,19,.55); backdrop-filter: blur(14px); }
+.logo-img { margin-bottom: 14px; filter: drop-shadow(0 0 14px rgba(255,140,30,.45)); }
+.brand-logo { height: 66px; width: auto; display: block; filter: drop-shadow(0 4px 16px rgba(255,140,30,.30)); }
+.gate-logo { width: min(280px, 70%); display: block; margin: -6px auto 10px; filter: drop-shadow(0 12px 34px rgba(255,140,30,.35)); }
+/* ฉากคนงานขุด */
+.stage { position: relative; height: 190px; border-radius: 14px; overflow: hidden; margin-bottom: 10px;
+  background: radial-gradient(120% 90% at 30% 100%, rgba(255,170,60,.18), transparent 60%), linear-gradient(180deg, rgba(8,12,22,.2), rgba(8,12,22,.75));
+  border: 1px solid var(--line); }
+.stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px;
+  background: linear-gradient(180deg, transparent, rgba(60,40,20,.55)); }
+.stage .ground { position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,170,60,.45), transparent); }
+.miner { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); background-repeat: no-repeat;
+  filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); transition: filter .4s; }
+.stage.paused .miner { filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)) brightness(.85); }
+.stage.off .miner { filter: grayscale(.75) brightness(.65); }
+.stage .tag { position: absolute; left: 12px; top: 10px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); z-index: 2; }
+.stage .tag b { color: var(--text); }
+.stage .pop { position: absolute; right: 18px; bottom: 60px; font: 700 15px var(--num); color: var(--mint); text-shadow: 0 0 12px rgba(61,245,167,.6);
+  opacity: 0; pointer-events: none; z-index: 2; }
+.stage .pop.go { animation: pop 1.6s var(--ease); }
+@keyframes pop { 0% { opacity: 0; transform: translateY(10px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
+.logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px;
+  background: conic-gradient(from 210deg, var(--orange), var(--orange-2), var(--orange)); box-shadow: 0 0 24px rgba(255,122,26,.45); }
+.logo svg { width: 24px; height: 24px; }
+.rail a { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; color: var(--muted);
+  text-decoration: none; position: relative; transition: background .2s var(--ease), color .2s var(--ease); }
+.rail a svg { width: 22px; height: 22px; }
+.rail a:hover { background: rgba(120,160,220,.08); color: var(--text); }
+.rail a[aria-current="page"] { color: var(--orange); background: rgba(255,122,26,.10); }
+.rail a[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px;
+  background: var(--orange); box-shadow: 0 0 12px var(--orange); }
+.rail .tip { position: absolute; left: 62px; white-space: nowrap; background: #121a2c; border: 1px solid var(--line-hi); padding: 4px 10px;
+  border-radius: 8px; font-size: 13px; opacity: 0; transform: translateX(-4px); pointer-events: none; transition: .15s; color: var(--text); }
+.rail a:hover .tip, .rail a:focus-visible .tip { opacity: 1; transform: none; }
+.rail .spacer { flex: 1; }
+.rail a.quit:hover { color: var(--red); background: rgba(255,93,108,.10); }
+.bg-note { font-size: 12.5px; color: var(--dim); margin: -12px 0 16px; display: flex; align-items: center; gap: 8px; }
+.bg-note svg { width: 14px; height: 14px; color: var(--cyan); flex: none; }
+.closed { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: var(--bg); text-align: center; padding: 20px; }
+.closed h3 { font: 600 24px var(--thai); margin: 14px 0 6px; } .closed p { color: var(--muted); margin: 0; }
+.ver { font: 11px var(--num); color: var(--dim); letter-spacing: .06em; }
+
+main { padding: 22px clamp(16px, 3vw, 36px) 48px; min-width: 0; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-bottom: 22px; }
+.brand h1 { margin: 0; font: 600 22px/1.1 var(--num); letter-spacing: .08em; text-transform: uppercase; }
+.brand h1 span { color: var(--orange); }
+.brand small { color: var(--muted); font-size: 12.5px; }
+.top .grow { flex: 1; }
+
+/* สถานะ */
+.status { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--glass); font-weight: 600; font-size: 14px; }
+.orb { width: 12px; height: 12px; border-radius: 50%; background: var(--dim); position: relative; flex: none; }
+.status.on .orb { background: var(--mint); box-shadow: 0 0 12px var(--mint); }
+.status.on .orb::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--mint); animation: ping 1.8s var(--ease) infinite; }
+.status.paused .orb, .status.quota .orb { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+@keyframes ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+
+.wallet-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--glass); color: var(--muted); font-size: 13px; cursor: pointer; }
+.wallet-chip b { font: 500 13px var(--mono); color: var(--text); letter-spacing: .02em; }
+.wallet-chip svg { width: 16px; height: 16px; color: var(--orange); }
+
+/* ปุ่ม */
+button { font: inherit; color: inherit; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px;
+  border: 1px solid var(--line-hi); background: var(--glass-hi); color: var(--text); font-weight: 600;
+  transition: transform .15s var(--ease), border-color .2s, background .2s, box-shadow .2s; }
+.btn:hover:not(:disabled) { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(47,227,255,.10); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn svg { width: 18px; height: 18px; }
+.btn.go { border: 0; color: #1a0c00; background: linear-gradient(135deg, var(--orange), var(--orange-2));
+  box-shadow: 0 8px 28px rgba(255,122,26,.35), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn.go:hover:not(:disabled) { box-shadow: 0 10px 34px rgba(255,122,26,.5), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn.stop { background: rgba(255,93,108,.10); border-color: rgba(255,93,108,.45); color: #ffc2c8; }
+.btn.ghost { background: transparent; }
+.btn.small { min-height: 36px; padding: 0 12px; font-size: 13.5px; border-radius: 10px; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* การ์ดกระจก + มุม HUD */
+.card { position: relative; background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px;
+  backdrop-filter: blur(16px) saturate(130%); -webkit-backdrop-filter: blur(16px) saturate(130%); min-width: 0; }
+.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(255,122,26,.35), transparent 30%, transparent 70%, rgba(47,227,255,.28));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.card h2 { margin: 0 0 14px; font: 600 12px/1 var(--num); letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+  display: flex; align-items: center; gap: 8px; }
+.card h2 .th { font: 500 13px var(--thai); letter-spacing: 0; text-transform: none; color: var(--dim); }
+.card h2 svg { width: 15px; height: 15px; color: var(--orange); }
+
+.grid { display: grid; gap: 16px; }
+.dash { grid-template-columns: repeat(12, 1fr); }
+.span-5 { grid-column: span 5; } .span-4 { grid-column: span 4; } .span-3 { grid-column: span 3; }
+.span-7 { grid-column: span 7; } .span-8 { grid-column: span 8; } .span-6 { grid-column: span 6; } .span-12 { grid-column: span 12; }
+@media (max-width: 1180px) { .span-5, .span-7 { grid-column: span 12; } .span-3 { grid-column: span 6; } .span-4, .span-8 { grid-column: span 12; } }
+@media (max-width: 640px) {
+  .app { grid-template-columns: 1fr; }
+  nav.rail { position: fixed; bottom: 0; top: auto; left: 0; right: 0; height: 66px; flex-direction: row; justify-content: space-around; padding: 0 8px;
+    border-right: 0; border-top: 1px solid var(--line); z-index: 20; }
+  .logo, .rail .spacer, .ver, .rail .tip { display: none; }
+  .rail a[aria-current="page"]::before { left: 12px; right: 12px; top: auto; bottom: -7px; width: auto; height: 3px; }
+  main { padding-bottom: 96px; }
+  .span-3, .span-6 { grid-column: span 12; }
+}
+
+/* เกจความเร็ว */
+.hero { display: grid; grid-template-columns: minmax(200px, 250px) 1fr; gap: 18px; align-items: center; }
+@media (max-width: 560px) { .hero { grid-template-columns: 1fr; justify-items: center; } }
+.gauge { position: relative; width: 100%; max-width: 250px; aspect-ratio: 1; }
+.gauge svg { width: 100%; height: 100%; transform: rotate(135deg); overflow: visible; }
+.gauge .track { stroke: rgba(120,160,220,.12); }
+.gauge .val { stroke: url(#gGrad); filter: drop-shadow(0 0 8px rgba(47,227,255,.55)); transition: stroke-dashoffset .8s var(--ease); }
+.gauge .ticks { stroke: rgba(120,160,220,.25); }
+.gauge .center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.gauge .big { font: 600 clamp(34px, 4.2vw, 46px)/1 var(--num); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.gauge .unit { font: 500 13px var(--num); letter-spacing: .2em; color: var(--cyan); margin-top: 6px; }
+.gauge .cap { font-size: 12px; color: var(--dim); margin-top: 4px; }
+.spark-wrap { min-width: 0; }
+.spark-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; color: var(--muted); font-size: 13px; }
+canvas.spark { width: 100%; height: 130px; display: block; }
+.kv { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+.kv div { background: rgba(6,10,19,.45); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.kv span { display: block; font-size: 11.5px; color: var(--dim); }
+.kv b { font: 600 15px var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+/* วงแหวนความคืบหน้า */
+.ringbox { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; }
+@media (max-width: 420px) { .ringbox { grid-template-columns: 1fr; justify-items: center; } }
+.ring { position: relative; width: 150px; height: 150px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .est { stroke: rgba(255,122,26,.30); transition: stroke-dashoffset .8s var(--ease); }
+.ring .due { stroke: var(--orange); filter: drop-shadow(0 0 6px rgba(255,122,26,.7)); transition: stroke-dashoffset .8s var(--ease); }
+.ring .center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .pct { font: 600 30px/1 var(--num); font-variant-numeric: tabular-nums; }
+.ring .lbl { font-size: 11.5px; color: var(--dim); margin-top: 4px; }
+.eta { font: 600 22px/1.2 var(--num); }
+.eta small { font: 400 13px var(--thai); color: var(--muted); display: block; margin-top: 4px; }
+
+/* ตัวเลขย่อย */
+.tile .v { font: 600 28px/1.1 var(--num); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.tile .s { font-size: 12.5px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.bar { height: 8px; border-radius: 999px; background: rgba(120,160,220,.12); overflow: hidden; margin-top: 12px; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--mint), var(--cyan)); width: 0; transition: width .6s var(--ease); }
+.pos { color: var(--mint); } .neg { color: var(--red); } .warn { color: var(--amber); }
+
+.rows .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(120,160,220,.10);
+  font-size: 14px; font-variant-numeric: tabular-nums; }
+.rows .row:last-child { border-bottom: 0; }
+.rows .row span:first-child { color: var(--muted); }
+.rows .row span:last-child { font-family: var(--num); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; padding: 6px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(6,10,19,.45); }
+.chip svg { width: 14px; height: 14px; }
+.chip.ok { border-color: rgba(61,245,167,.35); color: #b9ffe0; } .chip.ok svg { color: var(--mint); }
+.chip.no { border-color: rgba(255,201,74,.35); color: #ffe7a8; } .chip.no svg { color: var(--amber); }
+.note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+.alert { display: flex; gap: 12px; align-items: flex-start; border-color: rgba(255,201,74,.35); background: rgba(40,30,8,.55); margin-bottom: 16px; }
+.alert svg { width: 20px; height: 20px; color: var(--amber); flex: none; margin-top: 2px; }
+.alert a { color: var(--orange-2); }
+
+/* ตาราง */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+th, td { padding: 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid rgba(120,160,220,.08); }
+th { font: 600 11.5px var(--num); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+th:first-child, td:first-child { text-align: left; }
+tbody tr:hover { background: rgba(120,160,220,.05); }
+.me { font-size: 11px; color: var(--orange); border: 1px solid rgba(255,122,26,.4); border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; background: var(--dim); vertical-align: middle; }
+.live-dot.on { background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding-top: 6px; }
+.bars div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.bars i { width: 100%; max-width: 34px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--cyan), rgba(47,227,255,.15)); min-height: 2px; transition: height .6s var(--ease); }
+.bars span { font: 11px var(--num); color: var(--dim); }
+
+/* ฟอร์ม */
+form.settings { display: grid; gap: 14px 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.field.wide { grid-column: 1 / -1; }
+.field .hint { font-size: 12px; color: var(--dim); }
+input[type=text], input[type=number], input:not([type]) {
+  font: inherit; color: var(--text); background: rgba(6,10,19,.65); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; min-height: 44px; min-width: 0; transition: border-color .2s, box-shadow .2s; }
+input.mono { font-family: var(--mono); font-size: 13.5px; }
+input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(47,227,255,.15); }
+input[aria-invalid="true"] { border-color: var(--red); }
+.toggle { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text); cursor: pointer; min-height: 44px; }
+.toggle input { appearance: none; width: 42px; height: 24px; border-radius: 999px; background: rgba(120,160,220,.18); position: relative;
+  flex: none; cursor: pointer; transition: background .2s; border: 1px solid var(--line); }
+.toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #c9d5ea; transition: transform .2s var(--ease); }
+.toggle input:checked { background: linear-gradient(90deg, var(--orange), var(--orange-2)); border-color: transparent; }
+.toggle input:checked::after { transform: translateX(18px); background: #fff; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+pre.log { margin: 0; max-height: 340px; overflow: auto; padding: 14px; border-radius: 12px; background: rgba(3,6,12,.75); border: 1px solid var(--line);
+  font: 12.5px/1.55 var(--mono); color: #b9c6dc; white-space: pre-wrap; word-break: break-all; }
+pre.log .ok { color: var(--mint); } pre.log .rig { color: var(--orange-2); } pre.log .bad { color: var(--red); }
+
+.view { display: none; animation: rise .35s var(--ease); }
+.view.active { display: block; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.foot { margin-top: 20px; font-size: 12px; color: var(--dim); }
+
+/* ---------- หน้าใส่ wallet (เปิดโปรแกรมแล้วเจอหน้านี้ก่อน ถ้ายังไม่มี wallet) ---------- */
+.gate { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; overflow: auto; }
+.gate.over { background: rgba(3,6,12,.78); backdrop-filter: blur(10px); }
+.gate-card { width: min(560px, 100%); text-align: center; position: relative; padding: 36px clamp(20px, 5vw, 44px) 28px;
+  background: linear-gradient(180deg, rgba(20,29,50,.92), rgba(10,16,30,.94)); border: 1px solid var(--line-hi); border-radius: 26px;
+  box-shadow: 0 30px 90px rgba(0,0,0,.6), 0 0 80px rgba(255,122,26,.12); animation: rise .45s var(--ease); }
+.orbit { width: 104px; height: 104px; margin: -2px auto 18px; position: relative; }
+.orbit::before, .orbit::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(47,227,255,.35);
+  border-top-color: var(--cyan); animation: spin 6s linear infinite; }
+.orbit::after { inset: 12px; border-color: rgba(255,122,26,.35); border-right-color: var(--orange); animation-duration: 4s; animation-direction: reverse; }
+.orbit .core { position: absolute; inset: 28px; border-radius: 16px; display: grid; place-items: center;
+  background: conic-gradient(from 210deg, var(--orange), var(--orange-2), var(--orange)); box-shadow: 0 0 34px rgba(255,122,26,.55); }
+.orbit .core svg { width: 28px; height: 28px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.gate h3 { margin: 0 0 6px; font: 600 26px/1.3 var(--thai); }
+.gate .lead { margin: 0 0 22px; color: var(--muted); }
+.gate .addr { position: relative; text-align: left; }
+.gate .addr svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--orange); pointer-events: none; }
+.gate .addr input { width: 100%; min-height: 56px; padding: 12px 14px 12px 44px; font: 500 14px var(--mono); border-radius: 14px; }
+.gate .err { text-align: left; }
+.gate .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--dim); margin-top: 6px; text-align: left; }
+.gate .toggle { justify-content: flex-start; text-align: left; margin: 10px 0 4px; font-size: 13.5px; color: var(--muted); }
+.gate .go-wide { width: 100%; min-height: 54px; font-size: 16px; margin-top: 12px; border-radius: 14px; }
+.gate details { text-align: left; margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(6,10,19,.45); }
+.gate summary { cursor: pointer; padding: 12px 14px; font-size: 14px; color: var(--text); list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.gate summary::-webkit-details-marker { display: none; }
+.gate summary::after { content: "+"; margin-left: auto; color: var(--orange); font: 600 18px var(--num); }
+.gate details[open] summary::after { content: "−"; }
+.gate details ol { margin: 0; padding: 0 16px 14px 34px; color: var(--muted); font-size: 13.5px; }
+.gate details li { margin: 5px 0; } .gate details b { color: var(--text); }
+.gate .facts3 { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 18px; font-size: 12px; color: var(--dim); }
+.gate .facts3 span::before { content: "◆"; color: var(--orange); font-size: 8px; margin-right: 6px; vertical-align: 2px; }
+.gate .cancel { margin-top: 10px; }
+
+/* ---------- กระเป๋าและเหรียญ ---------- */
+.coin-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 3px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c, #ff7a1a) 55%, transparent); background: color-mix(in srgb, var(--c, #ff7a1a) 14%, rgba(6,10,19,.6));
+  color: var(--text) !important; font: 700 11.5px var(--num); letter-spacing: .04em; }
+.coin-badge img { width: 18px; height: 18px; display: block; }
+.coin-badge.old {
+  font: 700 11px var(--num); letter-spacing: .04em; color: #0a0f1a; background: var(--c, var(--orange)); }
+.coins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 4px 0 12px; text-align: left; }
+.coin-opt { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 8px 10px; border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(6,10,19,.5); min-height: 64px; transition: border-color .15s, box-shadow .15s; }
+.coin-opt img { width: 34px; height: 34px; filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--c, #ff7a1a) 45%, transparent)); transition: transform .2s var(--ease); }
+.coin-opt:hover img { transform: translateY(-2px) scale(1.06); }
+.coin-opt b { font: 700 13px var(--num); letter-spacing: .04em; }
+.coin-opt > span:not(.coin-badge) { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coin-opt[aria-pressed="true"] { border-color: var(--c, var(--orange)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, #ff7a1a) 25%, transparent); }
+.coin-note { text-align: left; font-size: 12.5px; color: var(--muted); margin: -4px 0 12px; min-height: 18px; }
+.coin-note b { color: var(--text); }
+.wallet-list { display: grid; gap: 8px; margin: 0 0 18px; text-align: left; }
+.wallet-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 10px 12px;
+  border-radius: 14px; border: 1px solid var(--line); background: rgba(6,10,19,.5); }
+.wallet-row.active { border-color: var(--orange); background: rgba(255,122,26,.07); }
+.wallet-row .lbl { font-size: 14px; } .wallet-row .addr { font: 12px var(--mono); color: var(--muted); }
+.wallet-row .now { font-size: 11.5px; color: var(--orange); font-weight: 600; }
+.icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); display: grid; place-items: center; }
+.icon-btn:hover { color: var(--red); border-color: rgba(255,93,108,.5); }
+.sheet-sec { text-align: left; font: 600 12px var(--num); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 6px 0 10px; }
+.gate .row2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.gate input.lbl-in { width: 100%; min-height: 44px; }
+
+.boot { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font: 600 13px var(--num); letter-spacing: .2em; }
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 10px); background: #121a2c; border: 1px solid var(--line-hi);
+  padding: 12px 18px; border-radius: 12px; opacity: 0; transition: .25s var(--ease); pointer-events: none; max-width: 90vw; z-index: 60; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".55" stop-color="#ffb02e"/><stop offset="1" stop-color="#2fe3ff"/></linearGradient>
+  </defs>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17l6-5-6-5M12 19h8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15v14H5a2 2 0 0 1-2-2V5"/><circle cx="16" cy="14" r="1.5"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 15V9l4 4 4-4v6"/></symbol>
+</svg>
+
+<div class="app" id="app" hidden>
+  <nav class="rail" aria-label="เมนูหลัก">
+    <div class="logo-img" aria-hidden="true"><img src="assets/favicon.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain"></div>
+    <a href="#dash" data-view="dash"><svg><use href="#i-grid"/></svg><span class="tip">แดชบอร์ด</span><span class="sr-only">แดชบอร์ด</span></a>
+    <a href="#rigs" data-view="rigs"><svg><use href="#i-cpu"/></svg><span class="tip">ทุกเครื่อง</span><span class="sr-only">ทุกเครื่อง</span></a>
+    <a href="#history" data-view="history"><svg><use href="#i-chart"/></svg><span class="tip">ประวัติ</span><span class="sr-only">ประวัติ</span></a>
+    <a href="#settings" data-view="settings"><svg><use href="#i-sliders"/></svg><span class="tip">ตั้งค่า</span><span class="sr-only">ตั้งค่า</span></a>
+    <a href="#log" data-view="log"><svg><use href="#i-term"/></svg><span class="tip">ข้อความระบบ</span><span class="sr-only">ข้อความระบบ</span></a>
+    <div class="spacer"></div>
+    <a href="#" id="quitBtn" class="quit" role="button"><svg><use href="#i-power"/></svg><span class="tip">ปิดโปรแกรม</span><span class="sr-only">ปิดโปรแกรม</span></a>
+    <div class="ver" id="ver">v—</div>
+  </nav>
+
+  <main>
+    <header class="top">
+      <div class="brand">
+        <h1><img class="brand-logo" src="assets/logo.webp" alt="Bit2gether"></h1>
+        <small id="machine">กำลังเชื่อมต่อ…</small>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"><span class="orb"></span><span id="statusText">กำลังโหลด</span></div>
+      <div class="grow"></div>
+      <button class="wallet-chip" id="walletChip" type="button" title="กระเป๋าที่รับเงิน — กดเพื่อเปลี่ยนกระเป๋าหรือเหรียญ">
+        <svg><use href="#i-wallet"/></svg><span id="walletCoin"></span><b id="walletShort">—</b>
+      </button>
+      <button class="btn go" id="startBtn" type="button"><svg><use href="#i-play"/></svg>เริ่มขุด</button>
+      <button class="btn stop" id="stopBtn" type="button"><svg><use href="#i-stop"/></svg>หยุด</button>
+    </header>
+
+    <p class="bg-note" id="bgNote"><svg><use href="#i-zap"/></svg>ปิดหน้าต่างนี้ได้ โปรแกรมยังทำงานเบื้องหลัง · เปิดกลับด้วยทางลัด Bit2gether · ปิดโปรแกรมจริงด้วยปุ่ม <svg><use href="#i-power"/></svg> ด้านซ้ายล่าง</p>
+    <div class="card alert" id="setup" hidden><svg><use href="#i-alert"/></svg><div id="setupText"></div></div>
+
+    <!-- ================= แดชบอร์ด ================= -->
+    <section class="view" id="view-dash" aria-label="แดชบอร์ด">
+      <div class="grid dash">
+        <div class="card span-7">
+          <h2><svg><use href="#i-zap"/></svg>Hashrate <span class="th">ความเร็วขุด</span></h2>
+          <div class="hero">
+            <div class="gauge">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="ticks" cx="100" cy="100" r="92" fill="none" stroke-width="2" stroke-dasharray="1 9.6" pathLength="433.5" stroke-dashoffset="0" style="stroke-dasharray:1 8.03"/>
+                <circle class="track" cx="100" cy="100" r="80" fill="none" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="75 100"/>
+                <circle class="val" id="gaugeVal" cx="100" cy="100" r="80" fill="none" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="75 100" stroke-dashoffset="75"/>
+              </svg>
+              <div class="center">
+                <div class="big" id="hrBig">0</div>
+                <div class="unit" id="hrUnit">H/S</div>
+                <div class="cap" id="hrCap">ยังไม่ได้ขุด</div>
+              </div>
+            </div>
+            <div class="spark-wrap">
+              <div class="stage off" id="stage" aria-hidden="true">
+                <div class="tag" id="stageTag"></div>
+                <div class="ground"></div>
+                <div class="miner"></div>
+                <div class="pop" id="stagePop">+1 SHARE ✔</div>
+              </div>
+              <div class="spark-head"><span>6 นาทีล่าสุด</span><span id="sparkPeak"></span></div>
+              <canvas class="spark" id="spark" aria-label="กราฟความเร็วย้อนหลัง" role="img"></canvas>
+              <div class="kv">
+                <div><span>เฉลี่ย 1 นาที</span><b id="hr60">—</b></div>
+                <div><span>เฉลี่ย 15 นาที</span><b id="hr15">—</b></div>
+                <div><span>เธรด / huge pages</span><b id="thr">—</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card span-5">
+          <h2><svg><use href="#i-target"/></svg>Payout <span class="th">ถึงไหนแล้ว</span></h2>
+          <div class="ringbox">
+            <div class="ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(120,160,220,.12)" stroke-width="10"/>
+                <circle class="est" id="ringEst" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/>
+                <circle class="due" id="ringDue" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/>
+              </svg>
+              <div class="center"><div class="pct" id="ringPct">0%</div><div class="lbl">ของยอดถอน</div></div>
+            </div>
+            <div>
+              <div class="eta" id="eta">—<small></small></div>
+              <div class="rows" style="margin-top:10px">
+                <div class="row"><span>ยอดถอนขั้นต่ำ</span><span id="thr_xmr">—</span></div>
+                <div class="row"><span>ประมาณที่ทำได้</span><span id="est_xmr">—</span></div>
+                <div class="row"><span>pool ยืนยันแล้ว</span><span id="due_xmr">—</span></div>
+                <div class="row"><span>จ่ายแล้ว</span><span id="paid_xmr">—</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card tile span-3"><h2>Shares <span class="th">รอบนี้</span></h2><div class="v" id="shares">—</div><div class="s" id="sharesSub">ผ่าน / ส่งทั้งหมด</div></div>
+        <div class="card tile span-3"><h2>Today <span class="th">วันนี้ขุดแล้ว</span></h2><div class="v" id="todayHours">—</div><div class="bar" id="quotaBar" hidden><i id="quotaFill"></i></div><div class="s" id="todaySub"></div></div>
+        <div class="card tile span-3"><h2>Net <span class="th">สุทธิวันนี้</span></h2><div class="v" id="todayNet">—</div><div class="s" id="todayNetSub"></div></div>
+        <div class="card tile span-3"><h2><svg><use href="#i-coin"/></svg><span id="priceTitle">XMR</span> <span class="th">ราคาตอนนี้</span></h2><div class="v" id="price">—</div><div class="s" id="priceSub"></div></div>
+
+        <div class="card span-8">
+          <h2><svg><use href="#i-cpu"/></svg>System <span class="th">ปรับเครื่องสำหรับขุด</span></h2>
+          <div class="chips" id="tuneChips"></div>
+          <div class="note" id="tuneNote"></div>
+          <div class="actions" style="margin-top:12px">
+            <button class="btn small" id="hpBtn" type="button" hidden><svg><use href="#i-zap"/></svg>เปิด huge pages (+20–30%)</button>
+            <span class="note" id="hpMsg" style="margin:0"></span>
+          </div>
+        </div>
+        <div class="card span-4">
+          <h2>Forecast <span class="th">คาดการณ์</span></h2>
+          <div class="rows" id="forecast"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ทุกเครื่อง ================= -->
+    <section class="view" id="view-rigs" aria-label="ทุกเครื่อง">
+      <div class="card">
+        <h2><svg><use href="#i-cpu"/></svg>Fleet <span class="th">ทุกเครื่องที่ขุดเข้า wallet นี้ (ข้อมูลจาก pool อัปเดตทุก 1 นาที)</span></h2>
+        <div class="table-wrap"><table id="workers">
+          <thead><tr><th>เครื่อง</th><th>ความเร็ว</th><th>hash รวม</th><th>share ผ่าน</th><th>ไม่ผ่าน</th><th>ล่าสุด</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="note">อยากเพิ่มเครื่อง: คัดลอกโฟลเดอร์โปรแกรมไปเครื่องใหม่ (ไม่ต้องคัดลอก rig_data) เปิดแล้วใส่ wallet เดียวกัน</p>
+      </div>
+    </section>
+
+    <!-- ================= ประวัติ ================= -->
+    <section class="view" id="view-history" aria-label="ประวัติ">
+      <div class="grid dash">
+        <div class="card span-12">
+          <h2><svg><use href="#i-chart"/></svg>Hours <span class="th">ชั่วโมงที่ขุดแต่ละวัน (เครื่องนี้)</span></h2>
+          <div class="bars" id="bars"></div>
+        </div>
+        <div class="card span-6"><h2>Today <span class="th">วันนี้</span></h2><div class="rows" id="todayMoney"></div></div>
+        <div class="card span-6"><h2>All time <span class="th">รวมทั้งหมด</span></h2><div class="rows" id="totalMoney"></div></div>
+        <div class="card span-12">
+          <div class="table-wrap"><table id="history">
+            <thead><tr><th>วันที่</th><th>ชั่วโมง</th><th>hash</th><th>ความเร็วเฉลี่ย</th><th id="histCoinTh">ได้โดยประมาณ</th><th>ค่าไฟ</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ตั้งค่า ================= -->
+    <section class="view" id="view-settings" aria-label="ตั้งค่า">
+      <div class="card">
+        <h2><svg><use href="#i-sliders"/></svg>Settings <span class="th">ตั้งค่าเครื่องนี้</span></h2>
+        <form class="settings" id="settingsForm" novalidate>
+          <div class="field wide">กระเป๋าที่รับเงิน
+            <div class="actions"><span id="setWallet" class="note" style="margin:0"></span><button class="btn small" type="button" id="walletMenuBtn"><svg><use href="#i-wallet"/></svg>จัดการกระเป๋า / เปลี่ยนเหรียญ</button></div>
+          </div>
+          <label class="field">ชื่อเครื่อง<input name="worker" maxlength="24"><span class="hint">ใช้แยกเครื่องในหน้า "ทุกเครื่อง"</span></label>
+          <label class="field">pool<input name="pool"><span class="hint">ค่าเริ่มต้น gulf.moneroocean.stream:20004</span></label>
+          <label class="field">ใช้ CPU (% ของเธรด)<input name="threads_hint" type="number" min="1" max="100"><span class="hint">โน้ตบุ๊ก 50 · คอมตั้งโต๊ะ 75–100</span></label>
+          <label class="field">ขุดวันละไม่เกิน (ชั่วโมง)<input name="hours_per_day" type="number" min="0" max="24" step="0.5"><span class="hint">0 = ไม่จำกัด</span></label>
+          <label class="field">เริ่มขุดเองทุกวันเวลา<input name="auto_start" placeholder="เช่น 22:00"><span class="hint">ว่าง = ไม่เริ่มเอง (ต้องเปิดโปรแกรมทิ้งไว้)</span></label>
+          <label class="field">วัตต์ที่เพิ่มตอนขุด<input name="watts" type="number" min="0"><span class="hint">โน้ตบุ๊ก ~30–45 · คอมตั้งโต๊ะ ~80–150</span></label>
+          <label class="field">ค่าไฟ (บาท/หน่วย)<input name="rate" type="number" min="0" step="0.1"></label>
+          <label class="toggle"><input type="checkbox" name="tune_power"> ปรับแผนพลังงานตอนขุด แล้วคืนค่าเดิมตอนหยุด</label>
+          <label class="toggle"><input type="checkbox" name="turbo_off"> ปิด Turbo Boost ตอนขุด (คุ้มไฟกว่า)</label>
+          <label class="toggle"><input type="checkbox" name="pause_on_battery"> ถอดปลั๊กแล้วพักขุด</label>
+          <label class="toggle"><input type="checkbox" name="pause_for_games"> เปิดเกมแล้วพักขุด</label>
+          <label class="toggle"><input type="checkbox" name="tls"> เข้ารหัสการเชื่อมต่อ (TLS)</label>
+          <label class="field wide">โปรแกรมที่นับเป็นเกม (คั่นด้วย ,)<input name="game_processes" class="mono" spellcheck="false">
+            <span class="hint">ชื่อไฟล์ .exe — ดูได้จาก Task Manager → คลิกขวาที่เกม → Go to details</span></label>
+          <div class="actions field wide">
+            <button class="btn go" type="submit"><svg><use href="#i-check"/></svg>บันทึก</button>
+            
+            <button class="btn ghost" type="button" id="installBtn" hidden>ติดตั้ง XMRig</button>
+            <button class="btn ghost" type="button" id="shortcutBtn" hidden><svg><use href="#i-link"/></svg>สร้างทางลัดบนเดสก์ท็อป</button>
+            <button class="btn stop" type="button" id="quitBtn2"><svg><use href="#i-power"/></svg>ปิดโปรแกรม</button>
+            <span class="note" id="xmrigInfo" style="margin:0"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="view-extra" data-for="settings">
+      <div class="card" style="margin-top:16px">
+        <h2><svg><use href="#i-zap"/></svg>Update <span class="th">อัปเดตโปรแกรม</span></h2>
+        <div class="rows">
+          <div class="row"><span>รุ่นที่ใช้อยู่</span><span id="updCurrent">—</span></div>
+          <div class="row"><span>รุ่นล่าสุด</span><span id="updLatest">—</span></div>
+        </div>
+        <label class="field" style="margin-top:12px">ที่อยู่สำหรับเช็กอัปเดตออนไลน์ (ไม่บังคับ)
+          <input id="updUrl" class="mono" spellcheck="false" placeholder="https://…/latest.json หรือ https://api.github.com/repos/<ชื่อ>/<repo>/releases/latest">
+          <span class="hint">ว่าง = ไม่เช็กออนไลน์ · ใช้ได้เฉพาะ https · ดาวน์โหลดแล้วตรวจ SHA256 ก่อนติดตั้งทุกครั้ง</span>
+        </label>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn small" type="button" id="updSave">บันทึกที่อยู่</button>
+          <button class="btn small" type="button" id="updCheck">ตรวจหาอัปเดต</button>
+          <button class="btn small go" type="button" id="updApply" hidden>อัปเดตเลย</button>
+          <label class="btn small" style="cursor:pointer">อัปเดตจากไฟล์ zip…<input type="file" id="updFile" accept=".zip" hidden></label>
+        </div>
+        <p class="note" id="updMsg"></p>
+        <p class="note">อัปเดตจะแตกไฟล์ทับเฉพาะตัวโปรแกรม <b>ไม่แตะ rig_data</b> (กระเป๋า ประวัติ XMRig) แล้วเปิดใหม่ต่อจากเดิม ถ้ากำลังขุดอยู่จะขุดต่อให้</p>
+      </div>
+    </section>
+
+    <!-- ================= log ================= -->
+    <section class="view" id="view-log" aria-label="ข้อความระบบ">
+      <div class="card"><h2><svg><use href="#i-term"/></svg>Console <span class="th">ข้อความจาก XMRig และโปรแกรม</span></h2><pre class="log" id="log">—</pre></div>
+    </section>
+
+    <p class="foot">ราคา CoinGecko · เครือข่าย WhatToMine · pool MoneroOcean · ตัวเลข "ประมาณ" คำนวณจาก hash ที่ส่ง เป็นค่าเฉลี่ยระยะยาว · ไม่ใช่คำแนะนำการลงทุน</p>
+  </main>
+</div>
+
+<!-- ================= หน้าเลือกเหรียญ + กระเป๋า ================= -->
+<div class="boot" id="boot"><div><img src="assets/logo.webp" alt="" style="width:220px;display:block;margin:0 auto 14px;filter:drop-shadow(0 10px 30px rgba(255,140,30,.35))">LOADING…</div></div>
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <form class="gate-card" id="gateForm" novalidate>
+    <img id="gateOrbit" class="gate-logo" src="assets/logo.webp" alt="Bit2gether">
+    <h3 id="gateTitle">เลือกเหรียญ แล้วใส่กระเป๋าของคุณ</h3>
+    <p class="lead" id="gateLead">ขุดด้วย CPU ของเครื่องนี้ แล้วรับเป็นเหรียญที่เลือก</p>
+
+    <div id="walletListSec" hidden>
+      <div class="sheet-sec">กระเป๋าของฉัน</div>
+      <div class="wallet-list" id="walletList"></div>
+      <div class="sheet-sec">เพิ่มกระเป๋าใหม่</div>
+    </div>
+
+    <div class="coins-grid" id="coinGrid" role="group" aria-label="เลือกเหรียญที่จะรับ"></div>
+    <div class="coin-note" id="coinNote"></div>
+
+    <label class="addr">
+      <span class="sr-only">wallet address</span>
+      <svg aria-hidden="true"><use href="#i-wallet"/></svg>
+      <input id="gateAddress" autocomplete="off" spellcheck="false" placeholder="วาง address…" aria-describedby="gateErr">
+    </label>
+    <div class="row2" id="labelRow" hidden style="margin-top:8px"><input id="gateLabel" class="lbl-in" maxlength="30" placeholder="ตั้งชื่อกระเป๋า (ไม่บังคับ) เช่น USDT Binance"></div>
+    <div class="err" id="gateErr" aria-live="polite"></div>
+    <label class="toggle" id="gateConsentRow"><input type="checkbox" id="gateConsent"> เครื่องนี้เป็นของฉัน (หรือเจ้าของอนุญาต) และเข้าใจว่าโปรแกรมใช้ CPU และไฟของเครื่องนี้</label>
+    <button class="btn go go-wide" type="submit" id="gateGo">เข้าสู่แดชบอร์ด →</button>
+    <button class="btn ghost cancel" type="button" id="gateCancel" hidden>ปิด</button>
+    <details id="howto">
+      <summary><svg width="16" height="16" style="color:var(--cyan)"><use href="#i-wallet"/></svg>ยังไม่มีกระเป๋า? ทำยังไง</summary>
+      <ol>
+        <li><b>Monero (XMR):</b> แอป <b>Cake Wallet</b> → Create → Monero → Receive → <b>Primary address</b> (ขึ้นต้นด้วย 4)</li>
+        <li><b>USDT / TRX:</b> ใช้ address ของเครือข่าย <b>Tron (TRC20)</b> ขึ้นต้นด้วย T — จาก Trust Wallet หรือหน้า "ฝาก USDT (TRC20)" ของกระดานเทรด</li>
+        <li><b>ETH / SHIB:</b> address ขึ้นต้นด้วย 0x (เครือข่าย Ethereum/ERC20) · <b>BNB:</b> 0x บน BNB Smart Chain</li>
+        <li><b>BTC / LTC / DOGE / SOL / ADA / BCH:</b> address ของเครือข่ายเหรียญนั้นเอง</li>
+        <li>ถ้าใช้ address ฝากของกระดานเทรด ให้เลือก<b>เครือข่ายให้ตรง</b> (เห็นได้ใต้ปุ่มเหรียญ) ไม่อย่างนั้นเงินอาจหาย · <b>ห้ามบอก seed ให้ใคร</b></li>
+      </ol>
+    </details>
+    <div class="facts3"><span>ไม่ต้องใส่ seed หรือรหัสผ่าน</span><span>รายได้ส่วนใหญ่พอ ๆ ค่าไฟ</span><span>หยุดได้ทุกเมื่อ</span></div>
+  </form>
+</div>
+
+<div class="closed" id="closed" hidden>
+  <div><img src="assets/logo.webp" alt="" style="width:200px;display:block;margin:0 auto">
+  <h3>ปิดโปรแกรมแล้ว</h3><p>หยุดขุดและคืนแผนพลังงานเดิมเรียบร้อย · ปิดหน้าต่างนี้ได้เลย</p></div>
+</div>
+<div class="closed" id="updating" hidden>
+  <div><img src="assets/logo.webp" alt="" style="width:200px;display:block;margin:0 auto">
+  <h3>กำลังอัปเดต Bit2gether…</h3><p id="updatingMsg">ติดตั้งแล้ว กำลังเปิดรุ่นใหม่ หน้านี้จะโหลดใหม่เอง</p></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const XMR_RE = /^[48][1-9A-HJ-NP-Za-km-z]{94}$/;
+let ST = null, firstFill = true, canControl = true, booted = false;
+const samples = []; // ความเร็วย้อนหลังในเบราว์เซอร์ (ทุก 3 วิ, 6 นาที)
+let gaugeMax = 1000;
+
+// ---------- รูปแบบตัวเลข ----------
+const nf = (n, d = 2) => n == null || !isFinite(n) ? "—" : Number(n).toLocaleString("th-TH", { minimumFractionDigits: d, maximumFractionDigits: d });
+const baht = n => n == null || !isFinite(n) ? "—" : (n < 0 ? "−" : "") + nf(Math.abs(n), Math.abs(n) < 10 ? 2 : 0) + " ฿";
+const xmr = n => n == null || !isFinite(n) ? "—" : (n === 0 ? "0" : n < 0.001 ? n.toFixed(6) : n.toFixed(4)) + " XMR";
+function amt(n) {   // จำนวนเหรียญที่เลือก
+  if (n == null || !isFinite(n)) return "—";
+  const c = (ST && ST.coin) || { code: "XMR", dp: 6 }, dp = c.dp ?? 6;
+  if (n === 0) return `0 ${c.code}`;
+  const d = Math.abs(n) >= 1000 ? 0 : Math.abs(n) >= 1 ? Math.min(dp, 4) : dp;
+  return `${Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: Math.min(d, 2) })} ${c.code}`;
+}
+function hsParts(h) { if (h == null || !isFinite(h)) return ["0", "H/S"]; const u = ["H/S", "KH/S", "MH/S", "GH/S"]; let i = 0; while (h >= 1000 && i < u.length - 1) { h /= 1000; i++; } return [nf(h, i ? 2 : 0), u[i]]; }
+const hs = h => h == null ? "—" : hsParts(h).join(" ").replace("/S", "/s").replace("KH", "kH");
+function big(n) { if (!n) return "0"; const u = ["", "K", "M", "G", "T"]; let i = 0; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return nf(n, i ? 1 : 0) + u[i]; }
+function dur(sec) { if (sec == null) return "—"; const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h} ชม. ${m} น.` : `${m} นาที`; }
+function days(d) { if (d == null || !isFinite(d)) return "—"; if (d < 1) return `${nf(d * 24, 1)} ชั่วโมง`; if (d < 60) return `${nf(d, 0)} วัน`; if (d < 730) return `${nf(d / 30, 1)} เดือน`; return `${nf(d / 365, 1)} ปี`; }
+function ago(ts) { if (!ts) return "—"; const s = Date.now() / 1000 - ts; if (s < 90) return "เมื่อครู่"; if (s < 3600) return `${Math.round(s / 60)} นาทีก่อน`; if (s < 86400) return `${Math.round(s / 3600)} ชม.ก่อน`; return `${Math.round(s / 86400)} วันก่อน`; }
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const rows = pairs => pairs.map(([k, v, c]) => `<div class="row"><span>${k}</span><span class="${c || ""}">${v}</span></div>`).join("");
+const shortAddr = a => a ? `${a.slice(0, 5)}…${a.slice(-5)}` : "ยังไม่ได้ตั้ง";
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3600); }
+const icon = id => `<svg><use href="#${id}"/></svg>`;
+const chip = (ok, text) => `<span class="chip ${ok ? "ok" : "no"}">${icon(ok ? "i-check" : "i-dot")}${esc(text)}</span>`;
+
+async function post(path, body) {
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({ ok: false, msg: "ผิดพลาด" }));
+    toast(j.msg || (r.ok ? "เรียบร้อย" : "ผิดพลาด"));
+    refresh();
+    return j;
+  } catch (e) { toast("เชื่อมต่อโปรแกรมไม่ได้"); return { ok: false }; }
+}
+
+// ---------- เมนู ----------
+function route() {
+  const v = (location.hash || "#dash").slice(1);
+  const known = ["dash", "rigs", "history", "settings", "log"];
+  const view = known.includes(v) ? v : "dash";
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
+  document.querySelectorAll(".view-extra").forEach(s => s.hidden = s.dataset.for !== view);
+  document.querySelectorAll(".rail a").forEach(a => a.dataset.view === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (view === "dash") drawSpark();
+}
+addEventListener("hashchange", route);
+
+// ---------- แอนิเมชันคนงานขุด (หลายแบบ สลับกันทุกรอบ) ----------
+const Miner = {
+  meta: null, v: 0, frame: 0, timer: null, state: "off", H: 170,
+  async init() {
+    try { this.meta = await (await fetch("assets/miners.json")).json(); } catch { return; }
+    this.meta.variants.forEach(v => { const i = new Image(); i.src = v.file; });   // โหลดล่วงหน้า
+    this.v = Math.floor(Math.random() * this.meta.variants.length);
+    this.draw();
+  },
+  el() { return document.querySelector("#stage .miner"); },
+  draw() {
+    const m = this.meta, el = this.el(); if (!m || !el) return;
+    const v = m.variants[this.v], k = this.H / m.h, w = Math.round(m.w * k);
+    el.style.width = w + "px"; el.style.height = this.H + "px";
+    el.style.backgroundImage = `url(${v.file})`;
+    el.style.backgroundSize = `${w * v.frames}px ${this.H}px`;
+    el.style.backgroundPosition = `${-this.frame * w}px 0`;
+  },
+  tick() {
+    const m = this.meta; if (!m) return;
+    const v = m.variants[this.v];
+    this.frame++;
+    if (this.frame >= v.frames) { this.frame = 0; this.v = (this.v + 1) % m.variants.length; }   // จบรอบ → แบบถัดไป
+    this.draw();
+    this.timer = setTimeout(() => this.tick(), m.variants[this.v].ms);
+  },
+  set(state) {
+    if (state === this.state) return;
+    this.state = state; clearTimeout(this.timer); this.timer = null;
+    if (state === "on" && !matchMedia("(prefers-reduced-motion: reduce)").matches) this.tick();
+    else { this.frame = 0; this.draw(); }
+  },
+};
+Miner.init();
+
+// ---------- กราฟ ----------
+function drawSpark() {
+  const c = $("spark"); if (!c || !c.offsetWidth) return;
+  const dpr = devicePixelRatio || 1, w = c.offsetWidth, h = c.offsetHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  g.strokeStyle = "rgba(120,160,220,.10)"; g.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { const y = (h / 4) * i; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  if (samples.length < 2) { g.fillStyle = "#5d6c86"; g.font = "13px Leelawadee UI, sans-serif"; g.fillText("รอข้อมูลความเร็ว…", 8, h / 2); return; }
+  const max = Math.max(...samples) * 1.15 || 1, n = 120;
+  const pts = samples.map((v, i) => [w - (samples.length - 1 - i) * (w / (n - 1)), h - 6 - (v / max) * (h - 14)]);
+  const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, "rgba(47,227,255,.35)"); grad.addColorStop(1, "rgba(47,227,255,0)");
+  g.beginPath(); g.moveTo(pts[0][0], h); pts.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(pts[pts.length - 1][0], h); g.closePath(); g.fillStyle = grad; g.fill();
+  const lg = g.createLinearGradient(0, 0, w, 0); lg.addColorStop(0, "#ff7a1a"); lg.addColorStop(1, "#2fe3ff");
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.strokeStyle = lg; g.lineWidth = 2.2; g.lineJoin = "round";
+  g.shadowColor = "rgba(47,227,255,.6)"; g.shadowBlur = 8; g.stroke(); g.shadowBlur = 0;
+  const last = pts[pts.length - 1]; g.beginPath(); g.arc(last[0] - 1, last[1], 3.5, 0, 7); g.fillStyle = "#2fe3ff"; g.fill();
+  $("sparkPeak").textContent = `สูงสุด ${hs(Math.max(...samples))}`;
+}
+addEventListener("resize", () => drawSpark());
+
+function setGauge(v) {
+  if (v) gaugeMax = Math.max(gaugeMax, v * 1.25);
+  const frac = Math.min(1, (v || 0) / gaugeMax);
+  $("gaugeVal").setAttribute("stroke-dashoffset", String(75 - frac * 75));
+  $("gaugeVal").style.opacity = frac > 0.005 ? 1 : 0;   // ไม่ให้เหลือจุดกลม ๆ ตอนเป็นศูนย์
+}
+function setRing(due, est, thr) {
+  const p = x => Math.min(100, thr ? x / thr * 100 : 0);
+  for (const [id, val] of [["ringDue", p(due)], ["ringEst", p(est)]]) {
+    $(id).setAttribute("stroke-dashoffset", String(100 - val));
+    $(id).style.opacity = val > 0.3 ? 1 : 0;
+  }
+}
+
+// ---------- แสดงผล ----------
+function render(st) {
+  ST = st; canControl = st.can_control;
+  const s = st.settings, live = st.live || {}, p = st.pool || {}, pr = st.progress || {}, m = st.market || {}, tn = st.tune || {};
+  $("ver").textContent = "v" + (st.version || "");
+  $("machine").textContent = `${st.machine.host} · ${st.machine.os} · เครื่อง "${s.worker}"${canControl ? "" : " · ดูอย่างเดียว"}`;
+  $("walletShort").textContent = shortAddr(s.address);
+  $("walletCoin").innerHTML = s.address ? badge(s.coin) : "เงินเข้า";
+  $("setWallet").innerHTML = s.address ? `${badge(s.coin)} ${esc(((s.wallets || []).find(w => w.id === s.active_wallet) || {}).label || "")} · <span style="font-family:var(--mono)">${esc(shortAddr(s.address))}</span>` : "ยังไม่มีกระเป๋า";
+  if (!$("gate").hidden && gateMode === "manage") renderWalletList();
+
+  const paused = st.wanted && !st.running;
+  const box = $("status");
+  box.className = "status" + (st.running ? " on" : paused ? " paused" : st.quota.reached ? " quota" : "");
+  $("statusText").textContent = st.running ? "กำลังขุด" : paused ? `พักอยู่ — ${st.pause_reason || "กำลังเริ่ม…"}` : st.quota.reached ? "ครบโควตาวันนี้" : "หยุดอยู่";
+  $("startBtn").disabled = st.wanted || !canControl;
+  $("stopBtn").disabled = !st.wanted || !canControl;
+
+  // แจ้งเตือนสิ่งที่ยังขาด
+  const todo = [];
+  const df = st.defender || {};
+  if (s.address && df.blocked) todo.push(`<b>Windows Defender กักตัวขุด XMRig ไว้</b> — Defender ตรวจจับ XMRig ทุกตัวว่าเป็น Trojan/CoinMiner เพราะมัลแวร์ชอบแอบใช้ (ตัวที่โปรแกรมนี้ติดตั้งตรวจ SHA256 กับไฟล์ทางการแล้ว)
+    <br><span class="note">ปุ่มด้านล่างจะอนุญาต<b>เฉพาะการตรวจจับที่เกิดกับ xmrig.exe ในโฟลเดอร์ของโปรแกรมนี้</b> (เหมือนกด Allow on device) แล้วติดตั้งใหม่ให้ ต้องกด "ใช่" ที่หน้าต่างขอสิทธิ์ admin</span>
+    ${canControl ? `<br><button class="btn small go" type="button" data-act="defender" ${df.busy ? "disabled" : ""} style="margin:8px 8px 0 0">${df.busy ? "กำลังดำเนินการ…" : "อนุญาต XMRig ใน Defender"}</button>` : ""}
+    ${df.msg ? `<span class="note">${esc(df.msg)}</span>` : ""}`);
+  if (s.address && !st.xmrig.found && !df.blocked) todo.push(`<b>ขั้นสุดท้าย: ติดตั้งตัวขุด XMRig</b> — โหลดจาก github.com/xmrig/xmrig ทางการ และตรวจ SHA256 ให้
+    ${canControl ? `<button class="btn small go" type="button" data-act="install" ${st.xmrig.installing ? "disabled" : ""} style="margin:6px 8px 0 0">${st.xmrig.installing ? "กำลังติดตั้ง…" : "ติดตั้ง XMRig"}</button>` : ""}
+    ${st.xmrig.install_msg ? `<span class="note">${esc(st.xmrig.install_msg)}</span>` : ""}
+    <br><span class="note">Windows Defender จะเตือนว่าเป็น Trojan/CoinMiner (เพราะมัลแวร์ชอบใช้ XMRig) — ไปที่ Windows Security → Protection history → กดรายการนั้น → Actions → Restore</span>`);
+  const up = st.update || {};
+  if (up.available && canControl) todo.push(`<b>มี Bit2gether รุ่นใหม่ ${esc(up.latest)}</b> (ใช้อยู่ ${esc(st.version)})
+    <button class="btn small go" type="button" data-act="update" ${up.busy ? "disabled" : ""} style="margin:6px 8px 0 0">${up.busy ? "กำลังอัปเดต…" : "อัปเดตเลย"}</button>
+    ${up.notes ? `<br><span class="note">${esc(String(up.notes).slice(0, 200))}</span>` : ""}`);
+  if (p.provider === "moneroocean" && p.threshold_xmr >= 0.1) todo.push(`ยอดถอนขั้นต่ำที่ pool ยังเป็น <b>${p.threshold_xmr} XMR</b> — ตั้งให้ต่ำลงถึง 0.003 ได้ที่ <a href="https://moneroocean.stream/" target="_blank" rel="noopener">moneroocean.stream</a> → ใส่ address → Settings → Payment threshold`);
+  $("setup").hidden = !todo.length; $("setupText").innerHTML = todo.join("<br>");
+
+  // ความเร็ว
+  const hr = st.running ? (live.hashrate_10s ?? live.hashrate_60s) : null;
+  if (st.running && hr != null) { samples.push(hr); if (samples.length > 120) samples.shift(); }
+  const [hv, hu] = hsParts(hr || 0);
+  $("hrBig").textContent = st.running ? hv : "0"; $("hrUnit").textContent = hu;
+  $("hrCap").textContent = st.running ? `diff ${big(live.diff)} · ping ${live.ping ?? "—"} ms` : (paused ? "พักอยู่" : st.rate_hs ? `เคยเฉลี่ย ${hs(st.rate_hs)}` : "ยังไม่ได้ขุด");
+  setGauge(hr || 0);
+  const stage = $("stage");
+  stage.className = "stage " + (st.running ? "on" : paused ? "paused" : "off");
+  Miner.set(st.running ? "on" : paused ? "paused" : "off");
+  $("stageTag").innerHTML = st.running ? `${badge(s.coin)} กำลังขุด → <b>${esc(shortAddr(s.address))}</b>`
+    : paused ? `พักอยู่ · ${esc(st.pause_reason || "")}` : (s.address ? `${badge(s.coin)} พร้อมขุด` : "ยังไม่มีกระเป๋า");
+  const good = st.running ? (live.shares_good || 0) : 0;
+  if (st.running && window._lastShares != null && good > window._lastShares) {
+    const pop = $("stagePop"); pop.classList.remove("go"); void pop.offsetWidth; pop.classList.add("go");
+  }
+  window._lastShares = st.running ? good : null;
+  $("hr60").textContent = st.running ? hs(live.hashrate_60s) : "—";
+  $("hr15").textContent = st.running ? hs(live.hashrate_15m) : "—";
+  $("thr").textContent = st.running ? `${live.threads ?? "?"} · ${live.hugepages ? Math.round(live.hugepages[0] / (live.hugepages[1] || 1) * 100) + "%" : "—"}` : "—";
+  if (document.querySelector("#view-dash.active")) drawSpark();
+
+  // shares / วันนี้
+  $("shares").innerHTML = st.running ? `${live.shares_good ?? 0}<span style="color:var(--dim);font-size:.6em"> / ${live.shares_total ?? 0}</span>` : "—";
+  $("sharesSub").textContent = st.running ? `ผ่าน / ส่งทั้งหมด · ต่อ pool ${dur(live.conn_uptime)}` : "ผ่าน / ส่งทั้งหมด";
+  const q = st.quota;
+  $("todayHours").textContent = dur(q.today_hours * 3600);
+  $("quotaBar").hidden = !q.limit_hours;
+  $("quotaFill").style.width = q.limit_hours ? Math.min(100, q.today_hours / q.limit_hours * 100) + "%" : "0";
+  $("todaySub").textContent = (q.limit_hours ? `โควตา ${nf(q.limit_hours, 1)} ชม. · เหลือ ${dur(Math.max(0, q.limit_hours - q.today_hours) * 3600)}` : "ไม่จำกัดชั่วโมง") + (s.auto_start ? ` · เริ่มเอง ${s.auto_start}` : "");
+  const tn_ = st.today.net;
+  $("todayNet").className = "v " + (tn_ == null ? "" : tn_ >= 0 ? "pos" : "neg"); $("todayNet").textContent = baht(tn_);
+  $("todayNetSub").textContent = `รายได้ ${baht(st.today.revenue)} · ค่าไฟ ${baht(st.today.power)}`;
+  const cc = st.coin || {};
+  $("priceTitle").textContent = cc.code || "XMR";
+  $("price").textContent = cc.price_thb ? baht(cc.price_thb) : "—";
+  $("priceSub").textContent = cc.price_usd ? `$${cc.price_usd} · ${cc.via === "moneroocean" ? "MoneroOcean · ค่าธรรมเนียม 0%" : `unMineable · ค่าธรรมเนียม ${nf((cc.fee || 0) * 100, 1)}%`}` : "ดึงราคาไม่ได้";
+
+  // payout
+  if (pr.threshold) {
+    const reached = Math.max(pr.due, pr.estimated);
+    $("ringPct").textContent = nf(reached / pr.threshold * 100, reached / pr.threshold < 0.1 ? 2 : 1) + "%";
+    setRing(pr.due, pr.estimated, pr.threshold);
+    $("eta").innerHTML = (pr.eta_days != null ? `ถอนได้ในอีก ${days(pr.eta_days)}` : "—") + `<small>ถ้าขุดวันละ ${nf(st.hours_per_day_used, 1)} ชม. ที่ความเร็วปัจจุบัน</small>`;
+    $("thr_xmr").textContent = amt(pr.threshold); $("est_xmr").textContent = amt(pr.estimated);
+    $("due_xmr").textContent = amt(pr.due); $("paid_xmr").textContent = amt(pr.paid);
+  } else {
+    $("eta").innerHTML = (s.address ? "กำลังโหลดข้อมูล pool…" : "ยังไม่ได้ใส่ wallet") + "<small></small>";
+  }
+
+  // ปรับเครื่อง
+  if (tn.windows) {
+    $("tuneChips").innerHTML = [
+      chip(!s.tune_power || st.running === tn.mining_scheme_active, `แผนพลังงาน: ${tn.scheme || "?"}`),
+      s.tune_power ? chip(true, `ตอนขุดใช้ Bit2gether Mining${s.turbo_off ? " · Turbo ปิด" : ""}`) : chip(false, "ไม่ปรับแผนพลังงาน"),
+      tn.ac == null ? "" : chip(tn.ac, tn.ac ? "เสียบปลั๊กอยู่" : "ใช้แบตเตอรี่"),
+      s.pause_for_games ? chip(!tn.games.length, tn.games.length ? `เจอเกม: ${tn.games.join(", ")}` : "ไม่มีเกมเปิดอยู่") : "",
+      chip(!!(tn.lock_priv || (live.hugepages && live.hugepages[0] > 0)), tn.lock_priv ? "huge pages พร้อม" : "huge pages ยังไม่เปิด"),
+    ].join("");
+    $("tuneNote").textContent = (tn.power_msg ? tn.power_msg + " · " : "") + "หยุดขุด เปิดเกม หรือปิดโปรแกรม = คืนแผนพลังงานเดิมทันที";
+    $("hpBtn").hidden = !!tn.lock_priv || !canControl;
+    $("hpMsg").textContent = tn.hp_msg || (tn.lock_priv ? "" : "ต้องกดยืนยันสิทธิ์ admin หนึ่งครั้ง แล้วรีสตาร์ทเครื่อง");
+  } else {
+    $("tuneChips").innerHTML = chip(true, "ระบบนี้ไม่ต้องปรับแผนพลังงาน"); $("tuneNote").textContent = ""; $("hpBtn").hidden = true;
+  }
+
+  const perDayRev = (st.coin_per_day != null && cc.price_thb) ? st.coin_per_day * cc.price_thb : null;
+  const perDayPower = st.hours_per_day_used * s.watts / 1000 * s.rate;
+  $("forecast").innerHTML = rows([
+    ["ขุดวันละ", `${nf(st.hours_per_day_used, 1)} ชม.`],
+    ["ได้ต่อวัน", amt(st.coin_per_day)],
+    ["รายได้ / ค่าไฟ ต่อวัน", `${baht(perDayRev)} / ${baht(perDayPower)}`],
+    ["สุทธิต่อเดือน", baht(perDayRev == null ? null : (perDayRev - perDayPower) * 30), perDayRev == null ? "" : perDayRev >= perDayPower ? "pos" : "neg"],
+  ]);
+
+  // ทุกเครื่อง
+  const ws = p.workers || [];
+  $("workers").querySelector("tbody").innerHTML = ws.length ? ws.map(w => `
+    <tr><td><span class="live-dot ${Date.now() / 1000 - w.last_share < 600 ? "on" : ""}"></span>${esc(w.name)}${w.name === s.worker ? '<span class="me">เครื่องนี้</span>' : ""}</td>
+      <td>${hs(w.hashrate)}</td><td>${w.total_hashes == null ? "—" : big(w.total_hashes)}</td><td>${w.valid_shares ?? "—"}</td><td class="${w.invalid_shares ? "neg" : ""}">${w.invalid_shares ?? "—"}</td><td>${ago(w.last_share)}</td></tr>`).join("")
+    : `<tr><td colspan="6" class="note">ยังไม่มีข้อมูลจาก pool</td></tr>`;
+
+  // ประวัติ
+  const hist = st.history || [];
+  const maxH = Math.max(1, ...hist.map(d => d.seconds));
+  $("bars").innerHTML = hist.length ? hist.map(d => `<div title="${d.date}: ${nf(d.seconds / 3600, 2)} ชม."><i style="height:${Math.max(2, d.seconds / maxH * 100)}%"></i><span>${d.date.slice(8)}</span></div>`).join("") : `<p class="note">ยังไม่มีประวัติ</p>`;
+  const money = t => rows([["ชั่วโมงที่ขุด", nf(t.hours, 2) + " ชม."], [`${cc.code || "XMR"} โดยประมาณ`, amt(t.coin_amt)], ["รายได้โดยประมาณ", baht(t.revenue)], ["ค่าไฟ", baht(t.power)], ["สุทธิ", baht(t.net), t.net == null ? "" : t.net >= 0 ? "pos" : "neg"]]);
+  $("todayMoney").innerHTML = money(st.today);
+  $("totalMoney").innerHTML = money(st.total) + rows([["จำนวนวันที่ขุด", `${st.total.days_mined} วัน`]]);
+  $("history").querySelector("tbody").innerHTML = hist.length ? hist.slice().reverse().map(d => {
+    const xm = m.difficulty ? d.hashes / m.difficulty * m.block_reward : null;
+    const k = cc.code === "XMR" ? 1 : (m.price_thb && cc.price_thb ? m.price_thb * (1 - (cc.fee || 0)) / cc.price_thb : null);
+    const x = xm != null && k != null ? xm * k : null;
+    return `<tr><td>${d.date}</td><td>${nf(d.seconds / 3600, 2)}</td><td>${big(d.hashes)}</td><td>${d.seconds ? hs(d.hashes / d.seconds) : "—"}</td><td>${amt(x)}</td><td>${baht(d.seconds / 3600 * s.watts / 1000 * s.rate)}</td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="note">ยังไม่มีประวัติ</td></tr>`;
+
+  // อัปเดต
+  if (window._bootVersion && st.version !== window._bootVersion) location.reload();   // อัปเดตเสร็จ → โหลดหน้ารุ่นใหม่
+  window._bootVersion = window._bootVersion || st.version;
+  $("updCurrent").textContent = st.version; $("updLatest").textContent = up.latest || "—";
+  $("updApply").hidden = !up.available || !canControl; $("updApply").disabled = !!up.busy;
+  $("updMsg").textContent = up.msg || "";
+  if (/กำลังเปิดใหม่/.test(up.msg || "")) $("updating").hidden = false;
+  if (document.activeElement !== $("updUrl") && !$("updUrl").dataset.touched) $("updUrl").value = s.update_url || "";
+
+  // XMRig + log
+  $("xmrigInfo").textContent = st.xmrig.found ? `XMRig: ${st.xmrig.path}` : (st.xmrig.installing ? st.xmrig.install_msg : "ยังไม่พบ XMRig");
+  $("shortcutBtn").hidden = !(tn.windows && canControl);
+  $("quitBtn").hidden = $("quitBtn2").hidden = !canControl; $("bgNote").hidden = !canControl;
+  $("installBtn").hidden = st.xmrig.found || !canControl; $("installBtn").disabled = st.xmrig.installing;
+  const logEl = $("log"), atBottom = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 24;
+  logEl.innerHTML = st.log.length ? st.log.map(l => {
+    const cls = l.startsWith("[rig]") ? "rig" : /accepted/.test(l) ? "ok" : /error|rejected|failed/i.test(l) ? "bad" : "";
+    return cls ? `<span class="${cls}">${esc(l)}</span>` : esc(l);
+  }).join("\n") : "—";
+  if (atBottom) logEl.scrollTop = logEl.scrollHeight;
+
+  // ฟอร์มตั้งค่า: เติมครั้งแรกครั้งเดียว ไม่ทับตอนกำลังพิมพ์
+  if (firstFill) {
+    for (const el of $("settingsForm").elements) {
+      if (!el.name || !(el.name in s)) continue;
+      if (el.type === "checkbox") el.checked = !!s[el.name]; else el.value = s[el.name];
+      el.disabled = !canControl;
+    }
+    firstFill = false;
+  }
+  if (!booted) {   // ครั้งแรกที่ได้ข้อมูล: มี wallet แล้วเข้าแดชบอร์ดเลย ไม่มีก็ไปหน้าใส่ wallet
+    booted = true; $("boot").hidden = true;
+    if (!s.address && canControl) showGate(false); else $("app").hidden = false;
+    drawSpark();
+  }
+}
+
+async function refresh() {
+  try { render(await (await fetch("/api/status")).json()); }
+  catch (e) { if (!$("updating").hidden) return; $("statusText").textContent = "เชื่อมต่อโปรแกรมไม่ได้"; $("status").className = "status"; }
+}
+
+// ---------- ปุ่ม ----------
+$("startBtn").onclick = () => post("/api/start");
+$("stopBtn").onclick = () => post("/api/stop");
+$("installBtn").onclick = () => post("/api/install");
+$("setup").addEventListener("click", e => {
+  if (e.target.closest('[data-act="install"]')) post("/api/install");
+  if (e.target.closest('[data-act="update"]') && confirm("อัปเดต Bit2gether เป็นรุ่นใหม่? โปรแกรมจะเปิดใหม่เอง")) post("/api/update/apply");
+  if (e.target.closest('[data-act="defender"]') && confirm("อนุญาต XMRig ใน Windows Defender?\n\nจะอนุญาตเฉพาะการตรวจจับที่เคยเกิดกับ xmrig.exe ในโฟลเดอร์ของโปรแกรมนี้ (ผลคือ Defender จะไม่เตือนการตรวจจับชื่อนี้อีกบนเครื่องนี้) ยกเลิกได้ภายหลังที่ Windows Security → Protection history → Allowed threats\n\nต่อไปจะมีหน้าต่างขอสิทธิ์ admin ให้กด 'ใช่'")) post("/api/defender-allow");
+});
+$("walletChip").onclick = () => showGate("manage");
+$("hpBtn").onclick = () => { if (confirm("จะเปิดหน้าต่างขอสิทธิ์ admin เพื่อให้ XMRig ใช้ huge pages (สิทธิ์ Lock pages in memory) เสร็จแล้วต้องรีสตาร์ทเครื่อง ดำเนินการต่อ?")) post("/api/hugepages"); };
+$("walletMenuBtn").onclick = () => showGate("manage");
+$("shortcutBtn").onclick = () => post("/api/shortcut");
+$("updUrl").addEventListener("input", () => $("updUrl").dataset.touched = "1");
+$("updSave").onclick = async () => { const r = await post("/api/settings", { update_url: $("updUrl").value.trim() }); if (r.ok) delete $("updUrl").dataset.touched; };
+$("updCheck").onclick = () => post("/api/update/check");
+$("updApply").onclick = () => { if (confirm("อัปเดต Bit2gether เป็นรุ่นใหม่? โปรแกรมจะเปิดใหม่เอง")) post("/api/update/apply"); };
+$("updFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (!confirm(`ติดตั้งอัปเดตจากไฟล์ ${f.name}?\nโปรแกรมจะตรวจว่าเป็นไฟล์ของ Bit2gether และใหม่กว่ารุ่นที่ใช้อยู่ แล้วเปิดใหม่เอง`)) return;
+  try {
+    const r = await fetch("/api/update/upload", { method: "POST", headers: { "Content-Type": "application/zip" }, body: f });
+    const j = await r.json(); toast(j.msg);
+    if (j.ok) { $("updating").hidden = false; $("updatingMsg").textContent = j.msg; }
+  } catch { toast("อัปโหลดไม่สำเร็จ"); }
+};
+async function quitApp(e) {
+  if (e) e.preventDefault();
+  if (!confirm("ปิดโปรแกรม? การขุดจะหยุด และคืนแผนพลังงานเดิมให้")) return;
+  try { await fetch("/api/quit", { method: "POST", body: "{}" }); } catch {}
+  clearInterval(refreshTimer); $("closed").hidden = false;
+  setTimeout(() => window.close(), 1200);
+}
+$("quitBtn").onclick = quitApp; $("quitBtn2").onclick = quitApp;
+$("settingsForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, body = {};
+  for (const el of f.elements) if (el.name) body[el.name] = el.type === "checkbox" ? el.checked : el.value;
+  await post("/api/settings", body);
+};
+
+// ---------- หน้าเลือกเหรียญ + กระเป๋า ----------
+let gateMode = "first", gateCoin = "XMR";
+const coinMeta = code => (ST && ST.coins || []).find(c => c.code === code) || { code, name: code, network: "", color: "#ff7a1a", dp: 6, via: "unmineable" };
+const coinInfoCache = {};
+async function coinInfo(code) {
+  if (coinInfoCache[code]) return coinInfoCache[code];
+  try { const j = await (await fetch(`/api/coin?code=${encodeURIComponent(code)}`)).json(); if (j.ok) coinInfoCache[code] = j; return j; } catch { return null; }
+}
+function badge(code) {
+  const m = coinMeta(code);
+  return `<span class="coin-badge" style="--c:${m.color}"><img src="coins/${encodeURIComponent(code)}.svg" alt="">${esc(code)}</span>`;
+}
+function renderCoinGrid() {
+  const list = (ST && ST.coins) || [];
+  $("coinGrid").innerHTML = list.map(c => `<button type="button" class="coin-opt" data-coin="${c.code}" style="--c:${c.color}" aria-pressed="${c.code === gateCoin}" aria-label="${esc(c.name)}">
+    <img src="coins/${encodeURIComponent(c.code)}.svg" alt=""><b>${esc(c.code)}</b><span>${esc(c.name)}</span></button>`).join("");
+}
+async function renderCoinNote() {
+  const m = coinMeta(gateCoin);
+  $("gateAddress").placeholder = { XMR: "วาง Monero address (ขึ้นต้นด้วย 4)…", USDT: "วาง USDT address เครือข่าย TRC20 (ขึ้นต้นด้วย T)…", TRX: "วาง TRON address (ขึ้นต้นด้วย T)…",
+    ETH: "วาง Ethereum address (0x…)", BNB: "วาง BNB Smart Chain address (0x…)", SHIB: "วาง address ERC20 (0x…)", POL: "วาง Polygon address (0x…)" }[gateCoin] || `วาง ${m.name} address…`;
+  const via = m.via === "moneroocean" ? "ผ่าน MoneroOcean · ไม่หักค่าธรรมเนียม pool" : "ผ่าน unMineable (ขุด RandomX แล้ว pool แปลงเป็นเหรียญนี้) · ค่าธรรมเนียม ~1%";
+  $("coinNote").innerHTML = `<b>${esc(m.name)}</b> · เครือข่าย <b>${esc(m.network)}</b> · ${via}`;
+  const info = await coinInfo(gateCoin);
+  if (info && info.code === gateCoin) {
+    const thr = info.threshold ? `ยอดถอนขั้นต่ำ <b>${info.threshold} ${gateCoin}</b>${info.price_thb ? ` (≈ ${baht(info.threshold * info.price_thb)})` : ""}` : "ยอดถอนขั้นต่ำตั้งได้ที่ pool (0.003–0.3 XMR)";
+    $("coinNote").innerHTML += `<br>${thr}`;
+  }
+}
+function renderWalletList() {
+  if (!ST) return;
+  const s = ST.settings, ws = s.wallets || [];
+  $("walletList").innerHTML = ws.length ? ws.map(w => `
+    <div class="wallet-row ${w.id === s.active_wallet ? "active" : ""}">
+      ${badge(w.coin)}
+      <div><div class="lbl">${esc(w.label)} ${w.id === s.active_wallet ? '<span class="now">· กำลังใช้</span>' : ""}</div><div class="addr">${esc(shortAddr(w.address))}</div></div>
+      ${w.id === s.active_wallet ? "<span></span>" : `<button type="button" class="btn small" data-use="${w.id}">ใช้กระเป๋านี้</button>`}
+      <button type="button" class="icon-btn" data-del="${w.id}" title="ลบกระเป๋านี้" aria-label="ลบ ${esc(w.label)}">✕</button>
+    </div>`).join("") : `<p class="note">ยังไม่มีกระเป๋า</p>`;
+}
+function showGate(mode) {   // mode: "first" | "manage"
+  gateMode = mode === true ? "manage" : (mode || "first");
+  const manage = gateMode === "manage", s = ST ? ST.settings : {};
+  gateCoin = manage ? (s.coin || "XMR") : "XMR";
+  $("gate").hidden = false; $("gate").classList.toggle("over", manage); $("app").hidden = !manage;
+  $("gateOrbit").hidden = manage; $("walletListSec").hidden = !manage; $("labelRow").hidden = !manage;
+  $("gateTitle").textContent = manage ? "กระเป๋าและเหรียญ" : "เลือกเหรียญ แล้วใส่กระเป๋าของคุณ";
+  $("gateLead").textContent = manage ? "เลือกกระเป๋าที่จะรับเงิน หรือเพิ่มกระเป๋าของเหรียญอื่น" : "ขุดด้วย CPU ของเครื่องนี้ แล้วรับเป็นเหรียญที่เลือก";
+  $("gateConsentRow").hidden = manage; $("gateCancel").hidden = !manage;
+  $("gateGo").textContent = manage ? "+ เพิ่มและใช้กระเป๋านี้" : "เข้าสู่แดชบอร์ด →";
+  $("gateAddress").value = ""; $("gateLabel").value = ""; $("gateErr").textContent = "";
+  $("gateAddress").removeAttribute("aria-invalid");
+  if (manage) renderWalletList();
+  renderCoinGrid(); renderCoinNote();
+  setTimeout(() => (manage ? $("gateCancel") : $("gateAddress")).focus(), 40);
+}
+function hideGate() { $("gate").hidden = true; $("app").hidden = false; }
+$("coinGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-coin]"); if (!b) return;
+  gateCoin = b.dataset.coin; renderCoinGrid(); renderCoinNote(); $("gateErr").textContent = ""; $("gateAddress").focus();
+});
+$("walletList").addEventListener("click", async e => {
+  const use = e.target.closest("[data-use]"), del = e.target.closest("[data-del]");
+  if (use) { await post("/api/wallet", { action: "use", id: use.dataset.use }); setTimeout(() => { if (!$("gate").hidden && gateMode === "manage") renderWalletList(); }, 400); }
+  if (del) {
+    const w = (ST.settings.wallets || []).find(x => x.id === del.dataset.del);
+    if (w && confirm(`ลบกระเป๋า "${w.label}" (${w.coin}) ออกจากโปรแกรม?\n(ไม่ได้ลบเงินหรือกระเป๋าจริง แค่ลบออกจากรายการนี้)`)) {
+      await post("/api/wallet", { action: "remove", id: w.id }); setTimeout(() => { if (!$("gate").hidden) renderWalletList(); }, 400);
+    }
+  }
+});
+$("gateAddress").addEventListener("input", () => { $("gateErr").textContent = ""; $("gateAddress").removeAttribute("aria-invalid"); });
+$("gateCancel").onclick = hideGate;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("gate").hidden && gateMode === "manage") hideGate(); });
+$("gateForm").onsubmit = async e => {
+  e.preventDefault();
+  const a = $("gateAddress").value.trim(), manage = gateMode === "manage";
+  if (!a) { $("gateErr").textContent = "กรุณาวาง address"; $("gateAddress").focus(); return; }
+  if (!manage && !$("gateConsent").checked) { $("gateErr").textContent = "กรุณาติ๊กยืนยันด้านล่างก่อน"; $("gateConsent").focus(); return; }
+  const body = { action: "add", coin: gateCoin, address: a, label: $("gateLabel").value.trim() };
+  if (!manage && ST) {  // ครั้งแรก: ตั้งค่าเริ่มต้นตามชนิดเครื่อง (มีแบตเตอรี่ = โน้ตบุ๊ก)
+    const laptop = ST.tune && ST.tune.ac !== null && ST.tune.ac !== undefined;
+    Object.assign(body, { first_run: true }, laptop ? { threads_hint: 50, watts: 40 } : { threads_hint: 75, watts: 110 });
+  }
+  const r = await post("/api/wallet", body);
+  if (!r.ok) { $("gateErr").textContent = r.msg || "บันทึกไม่สำเร็จ"; $("gateAddress").setAttribute("aria-invalid", "true"); return; }
+  firstFill = true; $("gateAddress").removeAttribute("aria-invalid");
+  if (manage) { $("gateAddress").value = ""; $("gateLabel").value = ""; setTimeout(renderWalletList, 400); } else hideGate();
+};
+
+route();
+refresh();
+const refreshTimer = setInterval(refresh, 3000);
+</script>
+</body>
+</html>
